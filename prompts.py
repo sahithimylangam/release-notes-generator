@@ -50,26 +50,26 @@ JSON_SCHEMA = """{
 }"""
 
 
-def build_user_prompt(artifacts: list[Artifact], version: str, release_date: str) -> str:
+def build_user_prompt(artifacts: list[Artifact], version: str, release_date: str, concise: bool=False) -> str:
     artifact_block = "\n\n".join(
         f"--- Artifact {i+1} [{a.type.value.upper()}] ---\n{a.content.strip()}"
         for i, a in enumerate(artifacts)
     )
-
+    concise_note = "\nIMPORTANT: Be concise. Keep customer_notes and internal_notes brief to avoid truncation." if concise else ""
     return f"""Analyze the engineering artifacts below and return a single JSON object matching this schema exactly:
 
-{JSON_SCHEMA}
+    {JSON_SCHEMA}
 
-Release Version: {version}
-Release Date:    {release_date}
-Artifact Count:  {len(artifacts)}
+    Release Version: {version}
+    Release Date:    {release_date}
+    Artifact Count:  {len(artifacts)}
 
-{artifact_block}
+    {artifact_block}
 
-Rules:
-- customer_notes: no jargon, focus on user benefit, group logically with ## headings
-- internal_notes: full technical detail, action items, affected components
-- Only include action_items for changes that genuinely require external action
-- overall_risk = "high" if any classification is high risk OR any breaking_change exists
-- Use \\n for newlines inside JSON string values (do NOT use literal newlines inside strings)
-- Do NOT include html_notes in your response"""
+    Rules:
+    - customer_notes: no jargon, focus on user benefit, group logically with ## headings
+    - internal_notes: full technical detail, action items, affected components
+    - Only include action_items for changes that genuinely require external action
+    - overall_risk = "high" if any classification is high risk OR any breaking_change exists
+    - Use \\n for newlines inside JSON string values (do NOT use literal newlines inside strings)
+    - Do NOT include html_notes in your response{concise_note}"""
