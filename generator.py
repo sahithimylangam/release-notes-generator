@@ -6,7 +6,7 @@ from datetime import date
 from typing import Literal
 
 from openai import OpenAI, APIError, RateLimitError, APITimeoutError
-from models import Artifact, GenerateResponse, ClassifiedChange, ActionItem
+from models import Artifact, GenerateResponse
 from prompts import SYSTEM_PROMPT, build_user_prompt
 
 Provider = Literal["openai", "ollama", "groq"]
